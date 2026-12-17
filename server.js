@@ -1474,13 +1474,10 @@ app.post('/api/files/upload', authenticateToken, validateCsrf, resolveWorkspace,
   );
 });
 
-app.get('/api/files/:id/download', authenticateToken, resolveWorkspace, (req, res) => {
-  // Allow download if user owns the file, or if it belongs to an active workspace the user is a member of
-  const query = req.workspaceId !== null
-    ? 'SELECT * FROM files WHERE id = ? AND workspace_id = ?'
-    : 'SELECT * FROM files WHERE id = ? AND user_id = ?';
-  const param = req.workspaceId !== null ? req.workspaceId : req.user.id;
-  db.get(query, [req.params.id, param], (err, file) => {
+// VULNERABLE: IDOR — the download route looks up files only by the client-supplied
+// object ID. Any authenticated user can download any personal or workspace file.
+app.get('/api/files/:id/download', authenticateToken, (req, res) => {
+  db.get('SELECT * FROM files WHERE id = ?', [req.params.id], (err, file) => {
     if (err || !file) return res.status(404).json({ error: 'File not found' });
     res.download(file.filepath, file.original_name);
   });
