@@ -6,339 +6,228 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Vulnerability Disclosure Policy — Todoer</title>
   <link rel="stylesheet" href="/styles.css">
+  <script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
   <style>
-    /* ── Public page header ── */
     .public-header {
-      border-bottom: 1px solid var(--border);
-      padding: 0 32px;
-      height: 52px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--surface);
       position: sticky;
       top: 0;
       z-index: 100;
-    }
-
-    .public-header-brand {
+      height: 58px;
+      padding: 0 32px;
       display: flex;
       align-items: center;
-      gap: 8px;
-      text-decoration: none;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
     }
 
+    .public-header-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .public-header-brand object { width: 26px; height: 26px; }
     .public-header-brand-text {
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: -0.03em;
+      font-family: var(--font-display);
+      font-size: 25px;
+      line-height: 1;
+      letter-spacing: -0.01em;
       color: var(--text-1);
     }
-
-    .public-header-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
+    .public-header-actions { display: flex; align-items: center; gap: 10px; }
     .public-header-link {
-      font-size: 13px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.8125rem;
+      font-weight: 500;
       color: var(--text-2);
       text-decoration: none;
-      font-weight: 500;
-      transition: color 0.15s;
+      transition: color 0.14s var(--ease), background 0.14s var(--ease);
     }
+    .public-header-link:hover { color: var(--text-1); background: var(--surface-2); }
 
-    .public-header-link:hover { color: var(--text-1); }
-
-    /* ── VDP layout ── */
-    .vdp-wrap {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 48px 32px 80px;
-    }
+    .vdp-wrap { max-width: 980px; margin: 0 auto; padding: 56px 32px 88px; }
 
     .vdp-hero {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 40px;
-      padding-bottom: 40px;
-      margin-bottom: 40px;
+      gap: 48px;
+      padding-bottom: 44px;
+      margin-bottom: 44px;
       border-bottom: 1px solid var(--border);
     }
-
-    .vdp-hero-content { flex: 1; }
-
+    .vdp-hero-content { flex: 1; min-width: 0; }
     .vdp-hero-logo {
-      width: 200px;
-      height: 200px;
+      width: 152px;
+      height: 152px;
       flex-shrink: 0;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 28px;
+      padding: 26px;
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      background: #FFFFFF;
+      box-shadow: var(--shadow-md);
     }
-
-    .vdp-hero-logo embed { width: 100%; height: 100%; }
-
-    .vdp-eyebrow {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-3);
-      margin-bottom: 10px;
-    }
-
+    .vdp-hero-logo embed { width: 100%; height: 100%; display: block; }
+    .vdp-eyebrow { margin-bottom: 12px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; color: var(--accent); }
     .vdp-hero h1 {
-      font-size: 26px;
-      font-weight: 700;
-      letter-spacing: -0.03em;
+      max-width: 15ch;
+      margin-bottom: 14px;
+      font-family: var(--font-display);
+      font-size: clamp(2.25rem, 5vw, 3.25rem);
+      font-weight: 400;
+      line-height: 1.05;
+      letter-spacing: -0.015em;
       color: var(--text-1);
-      margin-bottom: 12px;
     }
+    .vdp-hero-desc { max-width: 560px; margin-bottom: 24px; font-size: 0.9375rem; line-height: 1.7; color: var(--text-2); }
+    .vdp-meta { display: flex; flex-wrap: wrap; gap: 12px 28px; }
+    .vdp-meta-item { display: flex; flex-direction: column; gap: 3px; }
+    .meta-label { font-size: 0.71875rem; font-weight: 500; color: var(--text-3); }
+    .meta-value { font-size: 0.8125rem; font-weight: 600; color: var(--text-1); }
 
-    .vdp-hero-desc {
-      font-size: 14px;
-      color: var(--text-2);
-      max-width: 520px;
-      line-height: 1.7;
-      margin-bottom: 24px;
-    }
-
-    .vdp-meta {
-      display: flex;
-      gap: 20px;
-      flex-wrap: wrap;
-    }
-
-    .vdp-meta-item {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .meta-label {
-      font-size: 10.5px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-3);
-    }
-
-    .meta-value {
-      font-size: 13px;
-      color: var(--text-1);
-      font-weight: 500;
-    }
-
-    /* ── Badges ── */
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 4px;
       padding: 2px 8px;
-      border-radius: 4px;
-      font-size: 11px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font-size: 0.6875rem;
       font-weight: 600;
-      letter-spacing: 0.02em;
-    }
-
-    .badge-green  { background: rgba(34,197,94,0.08);  color: #22c55e; border: 1px solid rgba(34,197,94,0.18); }
-    .badge-yellow { background: rgba(234,179,8,0.08);  color: #ca8a04; border: 1px solid rgba(234,179,8,0.18); }
-    .badge-red    { background: rgba(239,68,68,0.08);  color: #ef4444; border: 1px solid rgba(239,68,68,0.18); }
-    .badge-gray   { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); }
-
-    [data-theme="light"] .badge-yellow { color: #92400e; }
-
-    /* ── Body layout ── */
-    .vdp-layout {
-      display: grid;
-      grid-template-columns: 1fr 268px;
-      gap: 28px;
-      align-items: start;
-    }
-
-    /* ── Content ── */
-    .vdp-content section { margin-bottom: 36px; }
-
-    .vdp-content h2 {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-1);
-      letter-spacing: -0.01em;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .vdp-content p {
-      font-size: 13.5px;
-      color: var(--text-2);
-      line-height: 1.75;
-      margin-bottom: 10px;
-    }
-
-    .vdp-content ul,
-    .vdp-content ol {
-      padding-left: 18px;
-      margin-bottom: 10px;
-    }
-
-    .vdp-content li {
-      font-size: 13.5px;
-      color: var(--text-2);
-      line-height: 1.75;
-      margin-bottom: 5px;
-    }
-
-    .vdp-content li strong { color: var(--text-1); font-weight: 500; }
-
-    .vdp-content code {
-      font-family: 'Fira Code', 'Courier New', monospace;
-      font-size: 12px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: 1px 6px;
-      border-radius: 4px;
-      color: var(--text-1);
-    }
-
-    .in-scope-list li::before  { content: '✓ '; color: #22c55e; font-size: 11px; }
-    .out-of-scope-list li { color: var(--text-3) !important; }
-    .out-of-scope-list li::before { content: '✕ '; color: #ef4444; font-size: 11px; }
-
-    /* ── Scope table ── */
-    .scope-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 4px;
-    }
-
-    .scope-table th {
-      font-size: 10.5px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-3);
-      text-align: left;
-      padding: 8px 12px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-    }
-
-    .scope-table td {
-      font-size: 13px;
-      color: var(--text-2);
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      vertical-align: top;
-    }
-
-    .scope-table td:first-child {
-      font-family: 'Fira Code', 'Courier New', monospace;
-      font-size: 12px;
-      color: var(--text-1);
+      letter-spacing: 0.01em;
       white-space: nowrap;
     }
+    .badge-green  { background: var(--success-dim); color: var(--success); border-color: var(--success-border); }
+    .badge-yellow { background: var(--warning-dim); color: var(--warning); border-color: var(--warning-border); }
+    .badge-red    { background: var(--danger-dim);  color: var(--danger);  border-color: var(--danger-border); }
+    .badge-gray   { background: var(--surface-2);   color: var(--text-2); border-color: var(--border); }
 
-    .scope-table tr:hover td { background: var(--surface-2); }
-
-    /* ── Sidebar cards ── */
-    .vdp-sidebar {
-      position: sticky;
-      top: 72px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .vdp-layout { display: grid; grid-template-columns: minmax(0, 1fr) 272px; gap: 40px; align-items: start; }
+    .vdp-content section { margin-bottom: 36px; }
+    .vdp-content h2 {
+      margin-bottom: 12px;
+      font-size: 1.125rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-1);
+    }
+    .vdp-content p { max-width: 72ch; margin-bottom: 10px; font-size: 0.875rem; line-height: 1.75; color: var(--text-2); }
+    .vdp-content ul, .vdp-content ol { margin-bottom: 10px; padding-left: 18px; }
+    .vdp-content li { max-width: 72ch; margin-bottom: 6px; font-size: 0.875rem; line-height: 1.7; color: var(--text-2); }
+    .vdp-content li strong { color: var(--text-1); font-weight: 600; }
+    .vdp-content code {
+      padding: 1px 6px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--surface-2);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--text-1);
     }
 
-    .vdp-card {
+    .in-scope-list, .out-of-scope-list { list-style: none; padding-left: 0; }
+    .in-scope-list li, .out-of-scope-list li { position: relative; padding-left: 22px; }
+    .in-scope-list li::before { content: '✓'; position: absolute; left: 0; top: 0; color: var(--success); font-size: 0.75rem; font-weight: 600; }
+    .out-of-scope-list li::before { content: '×'; position: absolute; left: 2px; top: -1px; color: var(--danger); font-size: 0.9375rem; font-weight: 500; }
+
+    .scope-table {
+      width: 100%;
+      margin-top: 6px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow: hidden;
       background: var(--surface);
+      box-shadow: var(--shadow-card);
+      font-variant-numeric: tabular-nums;
+    }
+    .scope-table th {
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-3);
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .scope-table td {
+      padding: 11px 14px;
+      font-size: 0.8125rem;
+      color: var(--text-2);
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .scope-table tr:last-child td { border-bottom: none; }
+    .scope-table td:first-child { font-family: var(--mono); font-size: 0.75rem; color: var(--text-1); white-space: nowrap; }
+
+    .vdp-sidebar { position: sticky; top: 82px; display: flex; flex-direction: column; gap: 12px; }
+    .vdp-card {
+      padding: 18px;
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 16px;
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
     }
-
-    .vdp-card h3 {
-      font-size: 10.5px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-3);
-      margin-bottom: 12px;
-    }
-
-    .vdp-card ul {
-      list-style: none;
-      padding: 0; margin: 0;
-    }
-
+    .vdp-card h3 { margin-bottom: 12px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-3); }
+    .vdp-card ul { list-style: none; margin: 0; padding: 0; }
     .vdp-card li {
-      font-size: 13px;
-      color: var(--text-2);
-      padding: 6px 0;
-      border-bottom: 1px solid var(--border);
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
-    }
-
-    .vdp-card li:last-child { border-bottom: none; }
-
-    .vdp-card p {
-      font-size: 13px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8125rem;
       color: var(--text-2);
-      line-height: 1.6;
-      margin-bottom: 12px;
     }
-
+    .vdp-card li:last-child { border-bottom: none; padding-bottom: 0; }
+    .vdp-card p { margin-bottom: 14px; font-size: 0.8125rem; line-height: 1.6; color: var(--text-2); }
     .contact-link {
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
-      padding: 9px 13px;
-      background: var(--accent);
-      color: var(--accent-text);
-      border-radius: var(--radius-sm);
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      background: var(--accent) !important;
+      color: var(--accent-text) !important;
+      font-size: 0.8125rem;
+      font-weight: 600 !important;
       text-decoration: none;
-      font-size: 13px;
-      font-weight: 500;
-      transition: background 0.15s;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: background 0.14s var(--ease);
     }
+    .contact-link:hover { background: var(--accent-hover) !important; }
 
-    .contact-link:hover { background: var(--accent-hover); color: var(--accent-text); }
-
-    /* ── Footer ── */
     .vdp-footer {
-      border-top: 1px solid var(--border);
-      margin-top: 48px;
-      padding-top: 20px;
-      font-size: 12px;
-      color: var(--text-3);
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--text-3);
     }
-
     .vdp-footer a { color: var(--text-2); text-decoration: none; }
     .vdp-footer a:hover { color: var(--text-1); }
 
-    @media (max-width: 768px) {
-      .public-header { padding: 0 16px; }
-      .vdp-wrap { padding: 28px 16px 60px; }
-      .vdp-hero { flex-direction: column; }
-      .vdp-hero-logo { width: 100%; height: 140px; }
-      .vdp-layout { grid-template-columns: 1fr; }
+    @media (max-width: 860px) {
+      .vdp-layout { grid-template-columns: 1fr; gap: 28px; }
       .vdp-sidebar { position: static; }
-      .vdp-meta { gap: 14px; }
+    }
+    @media (max-width: 720px) {
+      .public-header { padding: 0 16px; }
+      .vdp-wrap { padding: 32px 16px 64px; }
+      .vdp-hero { flex-direction: column-reverse; align-items: flex-start; gap: 24px; padding-bottom: 30px; margin-bottom: 30px; }
+      .vdp-hero-logo { width: 104px; height: 104px; padding: 18px; border-radius: 22px; }
+      .scope-table { display: block; overflow-x: auto; }
+      .vdp-content section { margin-bottom: 30px; }
     }
   </style>
 </head>
@@ -528,7 +417,7 @@
         <div class="vdp-card">
           <h3>Report a vulnerability</h3>
           <p>Found something? Send us a report — it goes straight to our security team via Discord.</p>
-          <a href="/vdp/report" target="_blank" rel="noopener" class="contact-link" style="background:var(--accent, #6366f1);border-color:transparent;color:#fff;font-weight:500;">
+          <a href="/vdp/report" target="_blank" rel="noopener" class="contact-link" >
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
             Report Vulnerability
           </a>
@@ -589,7 +478,7 @@
   </div>
 
   <script>
-    const saved = localStorage.getItem('theme') || 'dark';
+    const saved = localStorage.getItem('theme') || 'light';
     document.documentElement.setAttribute('data-theme', saved);
     updateThemeIcon(saved);
 

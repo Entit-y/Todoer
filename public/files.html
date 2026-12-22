@@ -6,206 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Files — Todoer</title>
   <link rel="stylesheet" href="/styles.css">
-  <style>
-    /* ── Toast ── */
-    .toast {
-      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(8px);
-      background: var(--surface-3); border: 1px solid var(--border-light);
-      color: var(--text-1); padding: 12px 18px;
-      border-radius: var(--radius-md); font-size: 13.5px;
-      box-shadow: var(--shadow-md); z-index: 3000;
-      opacity: 0; transform: translateY(8px);
-      transition: opacity 0.2s, transform 0.2s;
-      pointer-events: none; max-width: 320px;
-    }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    .toast.success { border-color: rgba(34,197,94,0.3); color: #22c55e; }
-    .toast.error   { border-color: var(--danger-border); color: var(--danger); }
+  <script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+  <script src="/shell.js" defer></script>
 
-    /* ── Confirm Modal ── */
-    .confirm-modal {
-      display: none; position: fixed; inset: 0;
-      background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
-      justify-content: center; align-items: center;
-      z-index: 1500; padding: 20px;
-    }
-    .confirm-box {
-      background: var(--surface); border: 1px solid var(--border-light);
-      border-radius: var(--radius-lg); padding: 28px;
-      width: 100%; max-width: 380px;
-      box-shadow: var(--shadow-lg); animation: modal-in 0.18s ease;
-    }
-    @keyframes modal-in {
-      from { opacity: 0; transform: translateY(8px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    .confirm-box h3 { font-size: 15px; font-weight: 600; color: var(--text-1); margin-bottom: 8px; letter-spacing: -0.02em; }
-    .confirm-box p  { font-size: 13.5px; color: var(--text-2); margin-bottom: 24px; line-height: 1.5; }
-    .confirm-actions { display: flex; gap: 8px; justify-content: flex-end; }
-
-    /* ── Search bar ── */
-    .search-bar {
-      display: flex; gap: 8px; margin-bottom: 20px;
-    }
-    .search-wrap {
-      flex: 1; position: relative;
-    }
-    .search-wrap .search-icon {
-      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
-      color: var(--text-3); pointer-events: none;
-    }
-    .search-wrap .search-input {
-      padding-left: 32px;
-    }
-
-    /* ── Upload progress ── */
-    .upload-progress {
-      display: none;
-      position: fixed; bottom: 80px; right: 24px;
-      background: var(--surface-3); border: 1px solid var(--border-light);
-      border-radius: var(--radius-md); padding: 12px 16px;
-      box-shadow: var(--shadow-md); z-index: 3000;
-      min-width: 220px;
-    }
-    .upload-progress.show { display: block; }
-    .upload-progress-label {
-      font-size: 12.5px; color: var(--text-2); margin-bottom: 8px;
-      display: flex; align-items: center; gap: 7px;
-    }
-    .upload-progress-bar-wrap {
-      height: 3px; background: var(--surface-2);
-      border-radius: 2px; overflow: hidden;
-    }
-    .upload-progress-bar {
-      height: 100%; background: var(--accent);
-      border-radius: 2px; transition: width 0.2s;
-      width: 0%;
-    }
-    .upload-progress-bar.indeterminate {
-      width: 40%;
-      animation: indeterminate 1.2s infinite linear;
-    }
-    @keyframes indeterminate {
-      0%   { transform: translateX(-100%); }
-      100% { transform: translateX(350%); }
-    }
-
-    /* ── File count badge ── */
-    .file-count-badge {
-      font-size: 12px; font-weight: 600; color: var(--text-3);
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 20px; padding: 2px 9px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* ── Files grid ── */
-    .files-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 8px;
-    }
-
-    .file-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius-md); padding: 18px 14px 14px;
-      display: flex; flex-direction: column;
-      align-items: center; text-align: center;
-      transition: border-color 0.12s, background 0.12s, transform 0.12s;
-      cursor: default; position: relative;
-    }
-    .file-card:hover {
-      border-color: var(--border-light);
-      background: var(--surface-2);
-    }
-    .file-card:hover .file-actions { opacity: 1; }
-    .file-card.extracted-file { border-color: var(--border-light); }
-
-    .file-type-tag {
-      position: absolute; top: 10px; right: 10px;
-      font-size: 9px; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.06em;
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 4px; padding: 1px 5px; color: var(--text-3);
-    }
-
-    .file-icon { margin-bottom: 10px; }
-    .file-name {
-      font-size: 12.5px; font-weight: 500; color: var(--text-1);
-      margin-bottom: 3px; word-break: break-word;
-      letter-spacing: -0.01em; line-height: 1.4;
-      display: -webkit-box; -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical; overflow: hidden;
-    }
-    .file-size { font-size: 11px; color: var(--text-3); margin-bottom: 1px; }
-    .file-date { font-size: 11px; color: var(--text-3); }
-    .file-source {
-      font-size: 10.5px; color: var(--text-3); margin-top: 3px;
-      display: flex; align-items: center; gap: 3px;
-    }
-    .file-source-dot {
-      width: 4px; height: 4px; border-radius: 50%;
-      background: var(--border-light); flex-shrink: 0;
-    }
-
-    .file-actions {
-      display: flex; gap: 3px; margin-top: 12px;
-      padding-top: 10px; border-top: 1px solid var(--border);
-      width: 100%; justify-content: center;
-      opacity: 0.3; transition: opacity 0.15s;
-    }
-
-    /* ── Empty state ── */
-    .empty-state {
-      grid-column: 1 / -1;
-      text-align: center; padding: 72px 20px 60px;
-    }
-    .empty-state-icon {
-      width: 52px; height: 52px; margin: 0 auto 18px;
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center;
-    }
-    .empty-state-icon svg { opacity: 0.4; }
-    .empty-state p { font-size: 14px; color: var(--text-2); margin-bottom: 6px; font-weight: 600; letter-spacing: -0.02em; }
-    .empty-state span { font-size: 12.5px; color: var(--text-3); display: block; margin-bottom: 20px; }
-
-    /* ── Skeleton ── */
-    @keyframes shimmer {
-      0%   { background-position: -600px 0; }
-      100% { background-position: 600px 0; }
-    }
-    .skeleton {
-      background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);
-      background-size: 600px 100%;
-      animation: shimmer 1.4s infinite linear;
-      border-radius: 4px;
-    }
-    .skeleton-file-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius-md); padding: 18px 14px 14px;
-      display: flex; flex-direction: column; align-items: center; gap: 8px;
-    }
-    .skeleton-file-icon { width: 44px; height: 44px; border-radius: var(--radius-sm); margin-bottom: 2px; }
-    .skeleton-file-name { height: 12px; width: 80%; }
-    .skeleton-file-name-2 { height: 12px; width: 55%; }
-    .skeleton-file-meta  { height: 10px; width: 40%; }
-    .skeleton-file-actions {
-      width: 100%; height: 1px; background: var(--border); margin-top: 4px;
-    }
-    /* ── Workspace context banner ── */
-    .ws-context-banner {
-      display: none; align-items: center; gap: 10px;
-      padding: 8px 14px; margin-bottom: 14px;
-      background: rgba(99,102,241,0.08);
-      border: 1px solid rgba(99,102,241,0.2);
-      border-radius: var(--radius-md);
-      font-size: 12.5px; color: var(--text-2);
-    }
-    .ws-context-banner.show { display: flex; }
-    .ws-context-dot { width: 7px; height: 7px; border-radius: 50%; background: #6366f1; flex-shrink: 0; box-shadow: 0 0 0 3px rgba(99,102,241,0.2); }
-    .ws-context-banner strong { color: var(--text-1); }
-    .ws-context-banner a { margin-left: auto; font-size: 11.5px; color: var(--text-3); text-decoration: none; }
-    .ws-context-banner a:hover { color: var(--text-1); }
-  </style>
   <script>const APP_CONFIG = __APP_CONFIG__;</script>
 </head>
 <body>
@@ -413,7 +216,7 @@
     const imageExtensions = ['jpg','jpeg','png','gif','bmp','webp','svg','ico','tiff','tif'];
 
     // ── Theme ──
-    const saved = localStorage.getItem('theme') || 'dark';
+    const saved = localStorage.getItem('theme') || 'light';
     document.documentElement.setAttribute('data-theme', saved);
     updateThemeIcon(saved);
 
@@ -431,7 +234,7 @@
     }
 
     // Avatar colors
-    const AV_COLORS = ['#6366f1','#8b5cf6','#ec4899','#ef4444','#f59e0b','#10b981','#06b6d4','#3b82f6'];
+    const AV_COLORS = ['#2252D8','#0B7F57','#B45309','#BE185D','#0E7490','#6D28D9','#C2410C','#3F6212'];
     function avatarColor(str) {
       let h = 0;
       for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
@@ -673,16 +476,16 @@
     function getFileIcon(filename) {
       const ext = filename.split('.').pop().toLowerCase();
       const color = {
-        pdf:  ['#ef4444'], zip:  ['#f59e0b'], tar:  ['#f59e0b'],
-        gz:   ['#f59e0b'], txt:  ['#60a5fa'], js:   ['#fbbf24'],
-        jpg:  ['#a78bfa'], jpeg: ['#a78bfa'], png:  ['#a78bfa'],
-        gif:  ['#a78bfa'], webp: ['#a78bfa'], svg:  ['#a78bfa'],
-        mp4:  ['#34d399'], mp3:  ['#34d399'], json: ['#fbbf24'],
-        html: ['#fb923c'], css:  ['#60a5fa'], py:   ['#60a5fa'],
+        pdf:  ['#C43232'], zip:  ['#A96508'], tar:  ['#A96508'],
+        gz:   ['#A96508'], txt:  ['#2252D8'], js:   ['#A96508'],
+        jpg:  ['#0B7F57'], jpeg: ['#0B7F57'], png:  ['#0B7F57'],
+        gif:  ['#0B7F57'], webp: ['#0B7F57'], svg:  ['#0B7F57'],
+        mp4:  ['#0E7490'], mp3:  ['#0E7490'], json: ['#6D28D9'],
+        html: ['#C2410C'], css:  ['#2252D8'], py:   ['#2252D8'],
       };
       const isImage = imageExtensions.includes(ext);
       const isArc   = ['zip','tar','gz','rar','7z'].includes(ext);
-      const c = (color[ext] || ['#6b7280'])[0];
+      const c = (color[ext] || ['#687283'])[0];
       if (isImage) return `<svg width="40" height="40" viewBox="0 0 24 24" fill="${c}22" stroke="${c}" stroke-width="1.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`;
       if (isArc)   return `<svg width="40" height="40" viewBox="0 0 24 24" fill="${c}22" stroke="${c}" stroke-width="1.2"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>`;
       return `<svg width="40" height="40" viewBox="0 0 24 24" fill="${c}22" stroke="${c}" stroke-width="1.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
@@ -856,104 +659,6 @@
     connectWS();
   </script>
 
-  <style>
-    .support-widget {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 10px;
-      font-family: var(--font);
-    }
-
-    .support-preview-toast {
-      max-width: 280px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 10px 14px;
-      font-size: 13px;
-      color: var(--text-2);
-      box-shadow: var(--shadow-md);
-      display: none;
-      line-height: 1.45;
-      word-break: break-word;
-    }
-
-    .support-iframe-wrap {
-      width: 380px;
-      height: 560px;
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
-      border: 1px solid var(--border);
-      display: none;
-    }
-
-    .support-iframe-wrap.open { display: block; }
-
-    .support-iframe-wrap iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
-
-    .support-bubble {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background: var(--accent);
-      border: none;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      box-shadow: 0 4px 16px rgba(99,102,241,0.45);
-      transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
-      position: relative;
-      flex-shrink: 0;
-    }
-
-    .support-bubble:hover {
-      background: var(--accent-hover);
-      transform: scale(1.06);
-      box-shadow: 0 6px 20px rgba(99,102,241,0.55);
-    }
-
-    .support-bubble:active { transform: scale(0.97); }
-
-    .support-bubble-badge {
-      position: absolute;
-      top: -3px;
-      right: -3px;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #ef4444;
-      color: #fff;
-      font-size: 10px;
-      font-weight: 700;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      border: 2px solid var(--bg);
-    }
-
-    .support-bubble-icon-open { display: none; }
-
-    .support-widget.is-open .support-bubble-icon-chat { display: none; }
-    .support-widget.is-open .support-bubble-icon-open { display: block; }
-
-    @media (max-width: 480px) {
-      .support-iframe-wrap { width: 100vw; height: 100dvh; border-radius: 0; position: fixed; inset: 0; }
-      .support-widget { bottom: 16px; right: 16px; }
-    }
-  </style>
 
   <div class="support-widget" id="supportWidget">
     <div class="support-preview-toast" id="supportPreviewToast"></div>
@@ -971,7 +676,7 @@
       
       <svg class="support-bubble-icon-chat" width="26" height="26" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
           <g transform="translate(42.666667, 42.666667)">
-            <path fill="#ffffff" fill-rule="evenodd" d="M379.734355,174.506667 C373.121022,106.666667 333.014355,-2.13162821e-14 209.067688,-2.13162821e-14 C85.1210217,-2.13162821e-14 45.014355,106.666667 38.4010217,174.506667 C15.2012632,183.311569 -0.101643453,205.585799 0.000508304259,230.4 L0.000508304259,260.266667 C0.000508304259,293.256475 26.7445463,320 59.734355,320 C92.7241638,320 119.467688,293.256475 119.467688,260.266667 L119.467688,230.4 C119.360431,206.121456 104.619564,184.304973 82.134355,175.146667 C86.4010217,135.893333 107.307688,42.6666667 209.067688,42.6666667  C310.827688,42.6666667 331.521022,135.893333 335.787688,175.146667 C313.347976,184.324806 298.68156,206.155851 298.667688,230.4 L298.667688,260.266667 C298.760356,283.199651 311.928618,304.070103 332.587688,314.026667 C323.627688,330.88 300.801022,353.706667 244.694355,360.533333 C233.478863,343.50282 211.780225,336.789048 192.906491,344.509658 C174.032757,352.230268 163.260418,372.226826 167.196286,392.235189 C171.132153,412.243552 188.675885,426.666667 209.067688,426.666667 C225.181549,426.577424 239.870491,417.417465 247.041022,402.986667 C338.561022,392.533333 367.787688,345.386667 376.961022,317.653333 C401.778455,309.61433 418.468885,286.351502 418.134355,260.266667 L418.134355,230.4 C418.23702,205.585799 402.934114,183.311569 379.734355,174.506667 Z M76.8010217,260.266667 C76.8010217,269.692326 69.1600148,277.333333 59.734355,277.333333 C50.3086953,277.333333 42.6676884,269.692326 42.6676884,260.266667 L42.6676884,230.4 C42.6676884,224.302667 45.9205765,218.668499 51.2010216,215.619833 C56.4814667,212.571166 62.9872434,212.571166 68.2676885,215.619833 C73.5481336,218.668499 76.8010217,224.302667 76.8010217,230.4 L76.8010217,260.266667 Z M341.334355,230.4 C341.334355,220.97434 348.975362,213.333333 358.401022,213.333333 C367.826681,213.333333 375.467688,220.97434 375.467688,230.4 L375.467688,260.266667 C375.467688,269.692326 367.826681,277.333333 358.401022,277.333333 C348.975362,277.333333 341.334355,269.692326 341.334355,260.266667 L341.334355,230.4 Z"/>
+            <path fill="currentColor" fill-rule="evenodd" d="M379.734355,174.506667 C373.121022,106.666667 333.014355,-2.13162821e-14 209.067688,-2.13162821e-14 C85.1210217,-2.13162821e-14 45.014355,106.666667 38.4010217,174.506667 C15.2012632,183.311569 -0.101643453,205.585799 0.000508304259,230.4 L0.000508304259,260.266667 C0.000508304259,293.256475 26.7445463,320 59.734355,320 C92.7241638,320 119.467688,293.256475 119.467688,260.266667 L119.467688,230.4 C119.360431,206.121456 104.619564,184.304973 82.134355,175.146667 C86.4010217,135.893333 107.307688,42.6666667 209.067688,42.6666667  C310.827688,42.6666667 331.521022,135.893333 335.787688,175.146667 C313.347976,184.324806 298.68156,206.155851 298.667688,230.4 L298.667688,260.266667 C298.760356,283.199651 311.928618,304.070103 332.587688,314.026667 C323.627688,330.88 300.801022,353.706667 244.694355,360.533333 C233.478863,343.50282 211.780225,336.789048 192.906491,344.509658 C174.032757,352.230268 163.260418,372.226826 167.196286,392.235189 C171.132153,412.243552 188.675885,426.666667 209.067688,426.666667 C225.181549,426.577424 239.870491,417.417465 247.041022,402.986667 C338.561022,392.533333 367.787688,345.386667 376.961022,317.653333 C401.778455,309.61433 418.468885,286.351502 418.134355,260.266667 L418.134355,230.4 C418.23702,205.585799 402.934114,183.311569 379.734355,174.506667 Z M76.8010217,260.266667 C76.8010217,269.692326 69.1600148,277.333333 59.734355,277.333333 C50.3086953,277.333333 42.6676884,269.692326 42.6676884,260.266667 L42.6676884,230.4 C42.6676884,224.302667 45.9205765,218.668499 51.2010216,215.619833 C56.4814667,212.571166 62.9872434,212.571166 68.2676885,215.619833 C73.5481336,218.668499 76.8010217,224.302667 76.8010217,230.4 L76.8010217,260.266667 Z M341.334355,230.4 C341.334355,220.97434 348.975362,213.333333 358.401022,213.333333 C367.826681,213.333333 375.467688,220.97434 375.467688,230.4 L375.467688,260.266667 C375.467688,269.692326 367.826681,277.333333 358.401022,277.333333 C348.975362,277.333333 341.334355,269.692326 341.334355,260.266667 L341.334355,230.4 Z"/>
           </g>
       </svg>
       
@@ -998,7 +703,7 @@
       let frameReady  = false;
 
       function syncTheme() {
-        const theme = document.documentElement.getAttribute('data-theme') || 'dark';
+        const theme = document.documentElement.getAttribute('data-theme') || 'light';
         frame.contentWindow.postMessage({ type: 'support:theme', theme }, APP_CONFIG.supportUrl);
       }
 

@@ -6,210 +6,141 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Authorize — Todoer</title>
   <link rel="stylesheet" href="/styles.css">
+  <script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
   <style>
-    body {
+    .oauth-body {
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
-      background: var(--bg);
+      min-height: 100dvh;
+      padding: 24px 16px;
     }
 
     .oauth-card {
       width: 100%;
-      max-width: 400px;
-      background: var(--surface);
+      max-width: 424px;
+      padding: 34px;
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 36px 32px;
-      box-shadow: var(--shadow-md);
+      border-radius: var(--radius-xl);
+      background: var(--surface);
+      box-shadow: var(--shadow-lg);
+      animation: card-in 0.3s var(--ease) both;
     }
 
-    /* ── Logo row ── */
     .oauth-logo {
       display: flex;
       align-items: center;
-      gap: 9px;
-      margin-bottom: 28px;
+      gap: 10px;
+      margin-bottom: 26px;
     }
-
-    .oauth-logo img { width: 26px; height: 26px; }
-
+    .oauth-logo img { width: 28px; height: 28px; display: block; }
     .oauth-logo-text {
-      font-size: 15px;
-      font-weight: 600;
+      font-family: var(--font-display);
+      font-size: 26px;
+      line-height: 1;
+      letter-spacing: -0.01em;
       color: var(--text-1);
-      letter-spacing: -0.02em;
     }
 
-    /* ── Headings ── */
     .oauth-title {
-      font-size: 18px;
-      font-weight: 600;
+      margin-bottom: 8px;
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: -0.015em;
       color: var(--text-1);
-      letter-spacing: -0.02em;
-      margin-bottom: 6px;
     }
 
     .oauth-sub {
-      font-size: 13px;
-      color: var(--text-2);
+      margin-bottom: 20px;
+      font-size: 0.875rem;
       line-height: 1.55;
-      margin-bottom: 22px;
+      color: var(--text-2);
     }
 
-    /* ── App info strip ── */
     .app-strip {
       display: flex;
       align-items: center;
       gap: 12px;
       padding: 12px 14px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
       margin-bottom: 20px;
-    }
-
-    .app-strip-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: var(--radius-sm);
-      background: var(--accent-dim);
-      border: 1px solid var(--accent-border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--accent);
-      flex-shrink: 0;
-    }
-
-    .app-strip-name {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text-1);
-      letter-spacing: -0.01em;
-    }
-
-    .app-strip-domain {
-      font-size: 11.5px;
-      color: var(--text-3);
-      margin-top: 1px;
-    }
-
-    /* ── Scope list ── */
-    .scope-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 24px;
-    }
-
-    .scope-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 12.5px;
-      color: var(--text-2);
-      line-height: 1.5;
-    }
-
-    .scope-check {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      margin-top: 1px;
-      background: rgba(34,197,94,0.1);
-      border: 1px solid rgba(34,197,94,0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #22c55e;
-    }
-
-    /* ── Buttons ── */
-    .btn-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn-allow {
-      flex: 1;
-      padding: 10px 16px;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: var(--radius-sm);
-      font-family: var(--font);
-      font-size: 13.5px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.15s, transform 0.1s;
-      letter-spacing: -0.01em;
-    }
-
-    .btn-allow:hover { background: var(--accent-hover); }
-    .btn-allow:active { transform: scale(0.98); }
-
-    .btn-deny {
-      flex: 1;
-      padding: 10px 16px;
-      background: var(--surface-2);
-      color: var(--text-2);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      border-radius: 12px;
+      background: var(--surface-2);
+    }
+    .app-strip-icon {
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid var(--accent-border);
+      border-radius: 10px;
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+    .app-strip-name { font-size: 0.875rem; font-weight: 600; color: var(--text-1); }
+    .app-strip-domain { margin-top: 1px; font-family: var(--mono); font-size: 0.75rem; color: var(--text-3); }
+
+    .scope-list { list-style: none; display: flex; flex-direction: column; gap: 9px; margin-bottom: 24px; }
+    .scope-item { display: flex; align-items: flex-start; gap: 10px; font-size: 0.8125rem; line-height: 1.5; color: var(--text-2); }
+    .scope-check {
+      width: 17px;
+      height: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      border: 1px solid var(--success-border);
+      border-radius: 50%;
+      background: var(--success-dim);
+      color: var(--success);
+    }
+
+    .btn-row { display: flex; gap: 10px; }
+    .btn-allow,
+    .btn-deny {
+      width: 100%;
+      height: 42px;
+      border-radius: 11px;
       font-family: var(--font);
-      font-size: 13.5px;
-      font-weight: 500;
+      font-size: 0.875rem;
+      font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      transition: background 0.14s var(--ease), border-color 0.14s var(--ease), color 0.14s var(--ease);
     }
-
-    .btn-deny:hover {
-      background: var(--surface-3);
+    .btn-allow {
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: var(--accent-text);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .btn-allow:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-deny {
+      border: 1px solid var(--border-light);
+      background: var(--surface);
       color: var(--text-1);
-      border-color: var(--border-light);
+      box-shadow: var(--shadow-card);
     }
+    .btn-deny:hover { background: var(--surface-2); border-color: var(--text-3); }
 
-    /* ── Signed-in note ── */
-    .oauth-user {
-      font-size: 11.5px;
-      color: var(--text-3);
-      text-align: center;
-      margin-top: 16px;
-      line-height: 1.5;
-    }
+    .oauth-user { margin-top: 16px; text-align: center; font-size: 0.75rem; line-height: 1.5; color: var(--text-3); }
+    .oauth-user strong { color: var(--text-2); font-weight: 500; }
+    .oauth-user a { color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; }
+    .oauth-user a:hover { color: var(--text-1); }
 
-    .oauth-user a {
-      color: var(--text-3);
-      text-decoration: underline;
-      text-underline-offset: 2px;
-      transition: color 0.15s;
-    }
-
-    .oauth-user a:hover { color: var(--text-2); }
-
-    /* ── Error state ── */
-    .oauth-error {
-      background: var(--danger-dim);
-      border: 1px solid var(--danger-border);
-      color: var(--danger);
-      border-radius: var(--radius-sm);
-      padding: 10px 14px;
-      font-size: 12.5px;
-      margin-bottom: 18px;
-      display: none;
-    }
-
+    .oauth-error { display: none; }
     .oauth-error.visible { display: block; }
 
     @media (max-width: 480px) {
-      .oauth-card { padding: 28px 20px; }
+      .oauth-card { padding: 26px 22px; }
     }
   </style>
 </head>
-<body>
+<body class="auth oauth-body">
 
   <div class="oauth-card">
 

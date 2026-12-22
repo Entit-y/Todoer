@@ -392,7 +392,7 @@
           </div>
         </div>
 
-        <div class="info-card" style="border-color:rgba(248,113,113,0.25);">
+        <div class="info-card" style="border-color:var(--danger-border);">
           <div class="info-card-header">
             <div class="info-card-title" style="color:var(--red)">Danger zone</div>
             <div class="info-card-desc">Hard reset the Todoer database — wipes all users, tasks, files, workspaces, feed messages and the 2FA log. Platform settings are kept. This cannot be undone.</div>
@@ -515,10 +515,29 @@
       type: 'line',
       options: {
         responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            mode: 'index', intersect: false,
+            backgroundColor: '#10141A', titleColor: '#FFFFFF', bodyColor: '#E3E6EC',
+            titleFont: { family: 'Instrument Sans', size: 11, weight: '600' },
+            bodyFont: { family: 'Instrument Sans', size: 12 },
+            padding: 10, cornerRadius: 8, displayColors: false
+          }
+        },
         scales: {
-          x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#555d6e', font: { size: 10, family: 'JetBrains Mono' }, maxTicksLimit: 6 } },
-          y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#555d6e', font: { size: 10, family: 'JetBrains Mono' }, precision: 0 }, beginAtZero: true }
+          x: {
+            grid: { color: 'rgba(16,24,40,0.06)' },
+            border: { color: 'rgba(16,24,40,0.10)' },
+            ticks: { color: '#687283', font: { size: 11, family: 'Instrument Sans' }, maxTicksLimit: 6 }
+          },
+          y: {
+            grid: { color: 'rgba(16,24,40,0.06)' },
+            border: { display: false },
+            ticks: { color: '#687283', font: { size: 11, family: 'Instrument Sans' }, precision: 0, padding: 6 },
+            beginAtZero: true
+          }
         },
         elements: { point: { radius: 0, hoverRadius: 4 }, line: { tension: 0.4, borderWidth: 2 } }
       }
@@ -569,9 +588,9 @@
         if (!chartsBuilt) {
           chartsBuilt = true;
           const cfg = (id, data) => new Chart(document.getElementById(id), { ...CHART_DEFAULTS, data });
-          cfg('chart-users', buildChartData(activity.userGrowth,   'rgb(251,191,36)'));
-          cfg('chart-tasks', buildChartData(activity.taskActivity, 'rgb(96,165,250)'));
-          cfg('chart-files', buildChartData(activity.fileUploads,  'rgb(52,211,153)'));
+          cfg('chart-users', buildChartData(activity.userGrowth,   'rgb(34,82,216)'));
+          cfg('chart-tasks', buildChartData(activity.taskActivity, 'rgb(11,127,87)'));
+          cfg('chart-files', buildChartData(activity.fileUploads,  'rgb(169,101,8)'));
         }
 
         // Recent users (last 5)

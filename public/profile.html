@@ -6,71 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Profile — Todoer</title>
   <link rel="stylesheet" href="/styles.css">
-  <style>
-    /* ── Toast ── */
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      background: var(--surface-3);
-      border: 1px solid var(--border-light);
-      color: var(--text-1);
-      padding: 12px 18px;
-      border-radius: var(--radius-md);
-      font-size: 13.5px;
-      box-shadow: var(--shadow-md);
-      z-index: 3000;
-      opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.2s, transform 0.2s;
-      pointer-events: none;
-      max-width: 320px;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
-    .toast.success { border-color: rgba(34,197,94,0.3); color: #22c55e; }
-    .toast.error   { border-color: var(--danger-border); color: var(--danger); }
+  <script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+  <script src="/shell.js" defer></script>
 
-    /* ── Confirm Modal ── */
-    .confirm-modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.6);
-      backdrop-filter: blur(4px);
-      justify-content: center;
-      align-items: center;
-      z-index: 1500;
-      padding: 20px;
-    }
-    .confirm-box {
-      background: var(--surface);
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-lg);
-      padding: 28px;
-      width: 100%;
-      max-width: 380px;
-      box-shadow: var(--shadow-lg);
-      animation: modal-in 0.18s ease;
-    }
-    .confirm-box h3 {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text-1);
-      margin-bottom: 8px;
-      letter-spacing: -0.02em;
-    }
-    .confirm-box p {
-      font-size: 13.5px;
-      color: var(--text-2);
-      margin-bottom: 24px;
-      line-height: 1.5;
-    }
-    .confirm-actions {
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-    }
-  </style>
 </head>
 <body>
 <div class="app-layout">
@@ -309,7 +247,7 @@
   <script src="/vendor/simplewebauthn-browser.umd.min.js"></script>
   <script>
     // ── Theme ──
-    const saved = localStorage.getItem('theme') || 'dark';
+    const saved = localStorage.getItem('theme') || 'light';
     document.documentElement.setAttribute('data-theme', saved);
     updateThemeIcon(saved);
 
@@ -327,7 +265,7 @@
     }
 
     // Avatar colors
-    const AV_COLORS = ['#6366f1','#8b5cf6','#ec4899','#ef4444','#f59e0b','#10b981','#06b6d4','#3b82f6'];
+    const AV_COLORS = ['#2252D8','#0B7F57','#B45309','#BE185D','#0E7490','#6D28D9','#C2410C','#3F6212'];
     function avatarColor(str) {
       let h = 0;
       for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
@@ -505,7 +443,7 @@
               </div>
             </div>
             ${googleAccount
-              ? `<span style="font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:20px;background:rgba(34,197,94,0.08);color:#22c55e;border:1px solid rgba(34,197,94,0.2);">Connected</span>`
+              ? '<span class="badge-connected">Connected</span>'
               : `<a href="/auth/oauth/google?connect=1" class="btn btn-secondary" style="font-size:12px;padding:5px 12px;">Connect</a>`}
           </div>`;
 
@@ -612,7 +550,7 @@
           <h2>Two-factor authentication</h2>
           <p style="font-size:13px;color:var(--text-3);margin-bottom:16px;">Require a one-time code in addition to your password when signing in. Codes are posted to your Discord webhook.</p>
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
-            <span style="font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:20px;${twofaEnabled ? 'background:rgba(34,197,94,0.08);color:#22c55e;border:1px solid rgba(34,197,94,0.2);' : 'background:rgba(148,163,184,0.08);color:var(--text-3);border:1px solid var(--border);'}">${twofaEnabled ? 'Enabled' : 'Not enabled'}</span>
+            ${twofaEnabled ? '<span class="badge-enabled">Enabled</span>' : '<span class="badge-disabled">Not enabled</span>'}
           </div>
           <form id="twofaForm" class="profile-form">
             ${twofaNeedsPassword ? `<div class="form-group">
