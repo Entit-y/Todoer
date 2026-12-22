@@ -15,7 +15,12 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
           port: ${{ secrets.SSH_PORT }}
+          script_stop: true
           script: |
+            set -e
             cd ${{ secrets.DEPLOY_DIR }}
-            git pull
+            git fetch origin master
+            git checkout master
+            git reset --hard origin/master
             docker compose up -d --build
+            docker compose ps
